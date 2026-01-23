@@ -1,0 +1,28 @@
+# Defining class
+
+  # SpatialGridHash
+# Class Attributes:
+  # bounds    : 2-element array containing bounds for each dimension (isotropic)
+  # dimension : size of each grid cell (uniform across each dimension)
+  # cells     : the grid cells holding the information about agent locations
+
+SpatialGridHash <- setClass("SpatialGridHash", slots = c(bounds = "list", 
+                                                     dimensions = "numeric", 
+                                                          hash = "list"))
+
+# ---------------------------------------------------------------------------
+## Class Methods
+
+  # Initialize 
+setMethod("initialize", "SpatialGridHash",
+          function(.Object, bounds, dimensions){
+            .Object@bounds <- bounds;
+            .Object@dimensions <- dimensions;
+            
+            # Initializing empty hash table to be updated, mapping all of 3D space 
+            # to a 1D vector (index of list is the index of the flattened grid)
+            num_tiles <- ((bounds[2]-bounds[1])/dimensions)^3; # number of grid cells
+            .Object@hash <- rep(list(integer(0)), num_tiles);
+            
+            return(.Object);
+          })
