@@ -1,0 +1,99 @@
+# Helper Functions
+
+# Functions written as Rcpp (R C++) code to improve speed
+# ----------------------------------------------------------------------------
+hashLocations <- 
+  
+  "
+  #include <Rcpp.h>
+  using namespace Rcpp; 
+  
+  // [[Rcpp::export]]
+  
+  int mat[num_tiles][3] function(float mat[num_tiles][3] system_pos, int const num_tiles){
+  
+  # Function takes in agent as an input and extracts the position, then calculates
+  # the hashed location based on the dimensions of the grid. The hashed location
+  # is then stored as a tuple within the agent's attributes.
+  
+  for (int rows = 1; rows <= )
+  
+    # Tuple coordinates 
+  # Integer division of x by dimensions of grid indexing from 1 (to avoid later 
+  # confusion with R indexing from 1)
+  i <- (x_pos %/% tiles) + 1;
+  j <- (y_pos %/% tiles) + 1; 
+  k <- (z_pos %/% tiles) + 1;
+  agent@indices <- c(i,j,k); 
+  
+  system[[agent@index]]@indices <- agent@indices; # Updating system as well as agent SLOW!!!
+  return(system);"
+
+}
+# -----------------------------------------------------------------------------
+findNearby <- function(system, grid){
+  # Function compiles a list of nearby agents for an input agent and returns the
+  # list. nearby_agents stores the agents nearby for each corresponding agent in 
+  # system. That is, the first element of nearby_agents is the list of nearby
+  # agents for the first agent in system. 
+  
+  nearby_agents <- vector(mode = "list", length = length(system));
+  for (n in 1:length(system)){
+    
+    # Storing nearby agents for a single agent
+    agent <- system[[n]];
+    agent_list <- c();
+    index <- agent@index; # Prevents re-accessing class attribute in for loop
+    i <- agent@indices[1]; j <- agent@indices[2]; k <- agent@indices[3];
+   
+    # Checking every cell within 1 cell of the cell of the agent. If another agent 
+    # is found (i.e. a value exists at the index being checked), append the index 
+    # of the agent (encoded in val) to agent_list. agent_list is a list of lists. 
+    for (i_check in -1:1) {
+      for (j_check in -1:1){
+        for (k_check in -1:1){
+          val <- gethash(grid@cells, c(i+i_check,j+j_check,k+k_check))
+          if (is.null(val) == FALSE && val != index){
+            agent_list[[length(agent_list)+1]] <- val;
+          }
+        }
+      }
+    }
+    if (length(agent_list) == 0){
+      agent_list <- list(NULL);
+    }
+    nearby_agents[[n]] <- agent_list;
+  }
+  return(nearby_agents);
+}
+# -----------------------------------------------------------------------------
+updateAgent <- function(agent, grid){
+  # Function updates agent position based on the surrounding agents and alters
+  # agent attributes. 
+  
+  
+}
+# -----------------------------------------------------------------------------
+updateGrid <- function(agent, grid, first = FALSE){
+  # Function takes in grid as an instance of SpatialGridHash and agent as an 
+  # instance of the Agent class. Updates the grid based on the hashed position
+  # of the agent by removing the previous location of the agent in the hash-table
+  # and adding a new hash for the new location. 
+  
+  # Default first=FALSE argument accounts for the first call of updateGrid where 
+  # updateAgent can't be called since no nearby locations have been checked yet
+  # which could inform to where the agent should be updated. 
+  
+  if (first == FALSE){
+    # Removing hash for old agent position
+    remhash(grid@cells, agent@indices, agent@index);
+    
+    updateAgent(agent);
+  }
+  
+  # Adding new hash for updated position
+  sethash(grid@cells, agent@indices, agent@index);
+  
+  return(grid);
+}
+# -----------------------------------------------------------------------------
